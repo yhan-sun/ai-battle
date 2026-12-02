@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>星穹疾风 · Skybound Dash 3D</title>
+  </head>
+  <body>
+    <div id="app">
+      <div id="canvas-container" aria-label="3D 跑酷游戏画布"></div>
+      <div id="transition-overlay" class="transition-overlay" aria-hidden="true">
+        <div class="transition-banner" id="transition-banner">
+          <div class="transition-kicker" id="transition-kicker"></div>
+          <div class="transition-title" id="transition-title"></div>
+          <div class="transition-sub" id="transition-sub"></div>
+        </div>
+      </div>
+      <div id="damage-vignette" class="damage-vignette" aria-hidden="true"></div>
+      <div id="speed-lines" class="speed-lines" aria-hidden="true"></div>
+      <div id="floating-texts" class="floating-texts" aria-hidden="true"></div>
+      <div id="missile-warnings" class="missile-warnings" aria-hidden="true"></div>
+
+      <!-- 游戏内 HUD -->
+      <div id="hud" class="hud hidden">
+        <div class="hud-top">
+          <div class="hud-score-cluster">
+            <div class="hud-pill score-pill">
+              <span class="pill-label">总分</span>
+              <span class="pill-value" id="hud-total-score">0</span>
+            </div>
+            <div class="hud-sub-stats">
+              <div class="mini-stat">
+                <span class="mini-label">距离</span>
+                <span class="mini-value" id="hud-distance">0m</span>
+              </div>
+              <div class="mini-stat">
+                <span class="mini-label">表现</span>
+                <span class="mini-value accent-gold" id="hud-perf">0</span>
+              </div>
+              <div class="mini-stat">
+                <span class="mini-label">金币</span>
+                <span class="mini-value accent-coin" id="hud-coins">0</span>
+              </div>
+              <div class="mini-stat">
+                <span class="mini-label">速度</span>
+                <span class="mini-value accent-cyan" id="hud-speed">1.0x</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="hud-center-zone">
+            <div class="biome-chip" id="hud-biome">晴空浮岛</div>
+            <div class="super-gauge-wrap" id="super-gauge-wrap">
+              <div class="super-gauge-header">
+                <span id="super-gauge-label">超级奖励充能</span>
+                <span id="super-gauge-pct">0%</span>
+              </div>
+              <div class="super-gauge-track">
+                <div class="super-gauge-fill" id="super-gauge-fill"></div>
+              </div>
+            </div>
+            <div class="bonus-timer-bar hidden" id="bonus-timer-bar">
+              <div class="bonus-timer-header">
+                <span id="bonus-mode-badge">超级奖励 x3</span>
+                <span id="bonus-time-left">10.0s</span>
+              </div>
+              <div class="bonus-timer-track">
+                <div class="bonus-timer-fill" id="bonus-timer-fill"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="hud-top-right">
+            <div class="combo-badge hidden" id="hud-combo">
+              <span class="combo-count" id="hud-combo-count">x1</span>
+              <span class="combo-label">连踩 COMBO</span>
+            </div>
+            <div class="status-badges" id="hud-buffs"></div>
+            <div class="hud-action-btns">
+              <button type="button" class="icon-btn" id="btn-mute" title="开关音效 (M)" aria-label="开关音效">🔊</button>
+              <button type="button" class="icon-btn" id="btn-pause" title="暂停 (P / Esc)" aria-label="暂停">⏸</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="hud-bottom">
+          <div class="touch-controls left-controls">
+            <button type="button" class="ctrl-btn ctrl-duck" id="btn-duck">
+              <span class="ctrl-icon">⬇</span>
+              <span class="ctrl-name">下蹲 / 速降</span>
+              <span class="ctrl-key">S / ↓</span>
+            </button>
+          </div>
+
+          <div class="skill-dock">
+            <button type="button" class="skill-btn" id="btn-skill">
+              <div class="skill-fill" id="skill-fill"></div>
+              <div class="skill-content">
+                <span class="skill-name" id="hud-skill-name">极速星冲</span>
+                <span class="skill-status" id="hud-skill-status">就绪 [E]</span>
+              </div>
+            </button>
+            <div class="equip-mini" id="hud-equip-mini"></div>
+          </div>
+
+          <div class="touch-controls right-controls">
+            <button type="button" class="ctrl-btn ctrl-jump" id="btn-jump">
+              <span class="ctrl-icon">⬆</span>
+              <span class="ctrl-name">跳跃 / 二段跳</span>
+              <span class="ctrl-key">Space / ↑</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 开始界面 -->
+      <div id="menu-screen" class="overlay-screen">
+        <div class="menu-shell">
+          <header class="menu-header">
+            <div class="brand-block">
+              <span class="brand-badge">3D / 2.5D ARCADE RUNNER</span>
+              <h1 class="game-title">星穹疾风 <span class="title-en">SKYBOUND DASH</span></h1>
+              <p class="game-subtitle">无限地形 · 踩怪连击 · 坐骑宠物协同 · 云端超级奖励 &amp; 虫洞时空穿越</p>
+            </div>
+            <div class="wallet-strip">
+              <div class="wallet-card">
+                <span class="wallet-label">最高纪录</span>
+                <strong class="wallet-value gold" id="menu-highscore">0</strong>
+              </div>
+              <div class="wallet-card">
+                <span class="wallet-label">最远距离</span>
+                <strong class="wallet-value cyan" id="menu-bestdist">0m</strong>
+              </div>
+              <div class="wallet-card">
+                <span class="wallet-label">金币库</span>
+                <strong class="wallet-value coin" id="menu-wallet">0</strong>
+              </div>
+              <button type="button" class="icon-btn" id="btn-menu-mute" title="开关音效">🔊</button>
+            </div>
+          </header>
+
+          <div class="menu-grid">
+            <section class="panel-card">
+              <div class="panel-title-row">
+                <h2>出战搭配</h2>
+                <span class="panel-hint">实时 3D 预览</span>
+              </div>
+              <div class="selector-group">
+                <div class="selector-label">角色（主动技能）</div>
+                <div class="selector-cards" id="character-selector"></div>
+              </div>
+              <div class="selector-group">
+                <div class="selector-label">坐骑（专属特性 + 额外抗伤）</div>
+                <div class="selector-cards" id="mount-selector"></div>
+              </div>
+              <div class="selector-group">
+                <div class="selector-label">宠物（被动增益）</div>
+                <div class="selector-cards" id="pet-selector"></div>
+              </div>
+            </section>
+
+            <section class="panel-card side-panel">
+              <div class="panel-title-row">
+                <h2>道具强化</h2>
+                <span class="panel-hint">使用金币永久升级</span>
+              </div>
+              <div class="upgrade-list" id="upgrade-list"></div>
+
+              <div class="controls-guide">
+                <div class="guide-title">操作与奖励机制</div>
+                <div class="guide-grid">
+                  <div><kbd>Space</kbd> / <kbd>↑</kbd> / <kbd>W</kbd> 跳跃 &amp; 二段跳</div>
+                  <div><kbd>↓</kbd> / <kbd>S</kbd> 下蹲滑铲 / 空中速降踩怪</div>
+                  <div><kbd>E</kbd> / <kbd>Shift</kbd> 释放角色主动技能</div>
+                  <div><kbd>P</kbd> / <kbd>Esc</kbd> 暂停游戏</div>
+                </div>
+                <div class="guide-note">
+                  ⚡ 吃金币与踩怪积满能量槽进入 <strong>云端超级奖励 (x3)</strong>；触碰紫色 <strong>时空穿越门</strong> 冲入高速 <strong>虫洞穿越场景 (x4)</strong>！
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <footer class="menu-footer">
+            <div class="recent-runs" id="recent-runs"></div>
+            <button type="button" class="primary-cta" id="btn-start">
+              <span>开始奔跑</span>
+              <span class="cta-sub">PRESS ENTER / SPACE</span>
+            </button>
+          </footer>
+        </div>
+      </div>
+
+      <!-- 暂停遮罩 -->
+      <div id="pause-screen" class="overlay-screen modal-backdrop hidden">
+        <div class="modal-card">
+          <div class="modal-badge">PAUSED</div>
+          <h2>游戏已暂停</h2>
+          <div class="modal-stats">
+            <div><span>当前总分</span><strong id="pause-score">0</strong></div>
+            <div><span>奔跑距离</span><strong id="pause-distance">0m</strong></div>
+            <div><span>本局金币</span><strong id="pause-coins">0</strong></div>
+          </div>
+          <div class="modal-actions">
+            <button type="button" class="primary-cta compact" id="btn-resume">继续奔跑</button>
+            <button type="button" class="secondary-btn" id="btn-pause-restart">重新开始</button>
+            <button type="button" class="ghost-btn" id="btn-pause-menu">返回大厅</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 复活弹窗 -->
+      <div id="revive-screen" class="overlay-screen modal-backdrop hidden">
+        <div class="modal-card revive-card">
+          <div class="modal-badge warn">紧急救援</div>
+          <h2>意外坠落 / 碰撞！</h2>
+          <p class="modal-desc" id="revive-reason">立即复活并获得 3 秒无敌护航与清屏冲击波</p>
+          <div class="revive-countdown">
+            <span id="revive-timer">8</span>
+            <small>秒</small>
+          </div>
+          <div class="modal-stats">
+            <div><span>当前总分</span><strong id="revive-score">0</strong></div>
+            <div><span>当前距离</span><strong id="revive-distance">0m</strong></div>
+            <div><span>可用金币</span><strong id="revive-wallet">0</strong></div>
+          </div>
+          <div class="modal-actions">
+            <button type="button" class="primary-cta compact" id="btn-revive-confirm">
+              <span id="revive-cost-label">免费复活 (本局首次)</span>
+            </button>
+            <button type="button" class="ghost-btn" id="btn-revive-skip">放弃并结算</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 结算界面 -->
+      <div id="gameover-screen" class="overlay-screen modal-backdrop hidden">
+        <div class="modal-card summary-card">
+          <div class="modal-badge" id="summary-badge">RUN COMPLETE</div>
+          <h2 id="summary-title">本局结算</h2>
+          <div class="new-record-ribbon hidden" id="new-record-ribbon">🏆 新纪录达成！</div>
+
+          <div class="summary-total">
+            <span>最终总得分</span>
+            <strong id="summary-total-score">0</strong>
+          </div>
+
+          <div class="summary-breakdown">
+            <div class="break-row">
+              <span>距离得分 (<em id="summary-dist-m">0m</em>)</span>
+              <strong id="summary-dist-score">0</strong>
+            </div>
+            <div class="break-row">
+              <span>表现得分 (金币 / 踩怪 / 奖励倍率)</span>
+              <strong class="gold" id="summary-perf-score">0</strong>
+            </div>
+            <div class="break-row">
+              <span>本局获得金币</span>
+              <strong class="coin" id="summary-coins">+0</strong>
+            </div>
+            <div class="break-row">
+              <span>踩踏怪物 / 最高连击</span>
+              <strong id="summary-stomps">0 / x0</strong>
+            </div>
+            <div class="break-row">
+              <span>进入奖励模式 (超级 / 穿越)</span>
+              <strong class="cyan" id="summary-bonuses">0 / 0</strong>
+            </div>
+            <div class="break-row">
+              <span>历史最高分</span>
+              <strong id="summary-best-score">0</strong>
+            </div>
+          </div>
+
+          <div class="modal-actions">
+            <button type="button" class="primary-cta compact" id="btn-restart">再来一局</button>
+            <button type="button" class="secondary-btn" id="btn-gameover-menu">返回大厅升级</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
