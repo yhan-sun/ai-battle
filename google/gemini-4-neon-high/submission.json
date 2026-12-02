@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "protocolVersion": 1,
+  "provider": {
+    "slug": "google",
+    "name": "Google",
+    "accent": "#4285F4",
+    "order": 1000
+  },
+  "model": {
+    "slug": "gemini-4-neon-high",
+    "name": "Gemini 4 Neon High",
+    "order": 1000
+  },
+  "demo": {
+    "title": "星穹疾风 · Skybound Dash 3D",
+    "tag": "3D横版跑酷"
+  }
+}
